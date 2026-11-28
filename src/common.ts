@@ -88,6 +88,7 @@ export type QuestionFlag =
   | 'custom-skill'
   | 'tool'
   | 'catalog'
+  | 'provider-web-search'
   | 'navigation'
   | 'identification'
   | 'email'
