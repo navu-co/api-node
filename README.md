@@ -206,6 +206,11 @@ $ curl "https://api.navu.co/S00A000/v1/conversation-metrics?start_date=2026-01-1
 }
 ```
 
+## Batch uploads
+To send data from your back-office systems to Navu, such as product data for your product catalog, use batch uploads:
+post a manifest, upload your files, and mark the batch complete. See the [batch upload guide](docs/batch-upload.md),
+which also covers the `createBatchUpload`, `completeBatchUpload` and `getBatchUpload` methods of this library.
+
 ## Authentication
 To authenticate your requests, you will need an API Key.  In your Navu portal, under "More" click on "API Keys".
 Create a key and save it in a secure place.  After creating it you will not be able to get it again.  If you lose
