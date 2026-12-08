@@ -15,4 +15,5 @@ export * from './messages.js';
 export * from './pageviews.js';
 export * from './cursor.js';
 export * from './conversation-metrics.js';
+export * from './batch-upload.js';
 

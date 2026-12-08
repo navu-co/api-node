@@ -3,6 +3,7 @@ import { FetchPageviewDetails, FetchPageviewResponse, Pageview } from "./pagevie
 import { FetchQuestionDetails, FetchQuestionResponse, Question } from "./questions.js";
 import { FetchVisitorDetails, FetchVisitorResponse, Visitor } from "./visitors.js";
 import { Cursor } from "./cursor.js";
+import { BatchUploadManifest, BatchUploadResponse, BatchUploadStatusResponse } from "./batch-upload.js";
 
 /**
  * NavuApi is the main entry point for interacting with the Navu API.
@@ -115,6 +116,33 @@ export class NavuApi {
   }
 
   /**
+   * Starts a batch upload of back-office data. Upload each file to its URL in the response, then call completeBatchUpload.
+   * @param manifest - Describes the delivery and every file in it
+   * @returns The batch id and a presigned upload target per file
+   */
+  public async createBatchUpload(manifest: BatchUploadManifest): Promise<BatchUploadResponse> {
+    return this.makeRequest('batch-upload', manifest);
+  }
+
+  /**
+   * Marks a batch upload complete once every file has been uploaded.
+   * @param batchId - The batch_id returned by createBatchUpload
+   * @returns The batch's state
+   */
+  public async completeBatchUpload(batchId: string): Promise<BatchUploadStatusResponse> {
+    return this.makeRequest(`batch-upload/${encodeURIComponent(batchId)}/complete`, {});
+  }
+
+  /**
+   * Gets the state of a batch upload.
+   * @param batchId - The batch_id returned by createBatchUpload
+   * @returns The batch's state
+   */
+  public async getBatchUpload(batchId: string): Promise<BatchUploadStatusResponse> {
+    return this.makeRequest(`batch-upload/${encodeURIComponent(batchId)}`);
+  }
+
+  /**
    * Constructs the full URL for a specific API endpoint.
    * @param endpoint - The API endpoint (e.g., 'fetch-questions')
    */
@@ -130,26 +158,21 @@ export class NavuApi {
   }
 
   /**
-   * Makes a POST request to the Navu API with retry logic for rate limiting.
+   * Makes a request to the Navu API with retry logic for rate limiting: a POST when details are given, otherwise a GET.
    * @param endpoint - The API endpoint to call
    * @param details - The request body to send
    * @returns The response data
    */
-  private async makeRequest<D, R>(endpoint: string, details: D): Promise<R> {
+  private async makeRequest<D, R>(endpoint: string, details?: D): Promise<R> {
     const url = this.buildUrl(endpoint);
     let delay = 1000; // Start with 1 second delay
     const maxRetries = 10;
     let attempt = 0;
 
     while (attempt < maxRetries) {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: this.getAuthHeader(),
-        },
-        body: JSON.stringify(details),
-      });
+      const response = details === undefined
+        ? await fetch(url, { method: 'GET', headers: { Authorization: this.getAuthHeader() } })
+        : await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: this.getAuthHeader() }, body: JSON.stringify(details) });
 
       if (response.status === 429) {
         // Rate limited - wait and retry with exponential backoff
