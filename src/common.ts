@@ -53,7 +53,8 @@ export type VisitorFlag =
   | 'qualified'
   | 'site-search'
   | 'a2a'
-  | 'mcp';
+  | 'mcp'
+  | 'simulated';
 
 export type PageviewFlag =
   | 'ad-click'
@@ -82,7 +83,8 @@ export type PageviewFlag =
   | 'qualified'
   | 'site-search'
   | 'a2a'
-  | 'mcp';
+  | 'mcp'
+  | 'simulated';
 
 export type QuestionFlag =
   | 'custom-skill'
@@ -102,4 +104,5 @@ export type QuestionFlag =
   | 'preview'
   | 'malicious'
   | 'a2a'
-  | 'mcp';
+  | 'mcp'
+  | 'simulated';
